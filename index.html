@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Jogo do Teclado Animado</title>
+
+<style>
+body{
+    font-family: Arial;
+    text-align:center;
+    margin:0;
+    padding:0;
+    height:100vh;
+    animation: fundoAnimado 15s ease infinite;
+    background: linear-gradient(135deg,#d0f0ff,#fff0d4,#ffd4d4);
+    background-size: 600% 600%;
+}
+
+@keyframes fundoAnimado {
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.container{
+    background:white;
+    width:900px;
+    margin:auto;
+    margin-top:20px;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0px 0px 15px rgba(0,0,0,0.2);
+}
+
+textarea{
+    width:95%;
+    height:180px;
+    font-size:26px;
+    margin-top:10px;
+    padding:15px;
+    background-image: linear-gradient(#ccc 1px, transparent 1px);
+    background-size: 100% 40px;
+    line-height:40px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    background-color:#d4ffd4;
+}
+
+#correcaoTempoReal{
+    width:95%;
+    min-height:120px;
+    font-size:26px;
+    line-height:40px;
+    margin:auto;
+    margin-top:10px;
+    padding:15px;
+    background:#ffd4d4;
+    border-radius:10px;
+    border:2px dashed #aaa;
+    text-align:left;
+    white-space: pre-wrap;
+}
+
+#textoModelo{
+    font-size:32px;
+    line-height:1.8;
+    background:#fff4d1;
+    padding:20px;
+    border-radius:10px;
+    margin:15px;
+    white-space: pre-wrap;
+}
+
+button{
+    padding:12px 25px;
+    font-size:20px;
+    margin:10px;
+    cursor:pointer;
+    border-radius:8px;
+    border:none;
+    background:#ff8c42;
+    color:white;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#ff6e1f;
+}
+
+.professor{
+    background:#fff8b3;
+    padding:10px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.resultado{
+    font-size:26px;
+    margin-top:10px;
+}
+
+.medalha{
+    font-size:45px;
+}
+
+input{
+    font-size:22px;
+    padding:8px;
+    width:250px;
+}
+
+h1{font-size:36px;}
+h3{font-size:24px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎮 Jogo do Teclado</h1>
+
+<div class="professor" id="areaProfessor">
+<h3>👩‍🏫 Modo Professor</h3>
+<p>Escreva ou cole o texto:</p>
+<textarea id="textoProfessor" placeholder="Cola aqui o texto com várias linhas…"></textarea>
+<br>
+<button onclick="iniciarJogo()">Começar Jogo</button>
+</div>
+
+<hr>
+
+<h3>👧 Nome do aluno</h3>
+<input id="nomeAluno" placeholder="Escreve o teu nome">
+
+<h3>⌨️ Copia o texto exatamente igual:</h3>
+<div id="textoModelo"></div>
+
+<textarea id="textoAluno" oninput="corrigirTempoReal()"></textarea>
+
+<h3>Correção:</h3>
+<div id="correcaoTempoReal"></div>
+
+<br>
+<button onclick="verificar()">Resultado Final</button>
+
+<div class="resultado" id="resultado"></div>
+<div class="medalha" id="medalha"></div>
+
+</div>
+
+<script>
+let textoAtual="";
+function iniciarJogo(){
+    textoAtual=document.getElementById("textoProfessor").value;
+    document.getElementById("textoModelo").innerText=textoAtual;
+    document.getElementById("textoAluno").value="";
+    document.getElementById("resultado").innerHTML="";
+    document.getElementById("medalha").innerHTML="";
+    document.getElementById("correcaoTempoReal").innerHTML="";
+    document.getElementById("areaProfessor").style.display="none";
+}
+
+function corrigirTempoReal(){
+    let resposta=document.getElementById("textoAluno").value;
+    let resultadoHTML="";
+    for(let i=0;i<textoAtual.length;i++){
+        let letraResposta = resposta[i] || "";
+        let letraCerta = textoAtual[i];
+        if(letraCerta === "\n"){ resultadoHTML += "<br>"; }
+        else if(letraResposta === letraCerta){ resultadoHTML += "<span style='color:green'>"+letraResposta+"</span>"; }
+        else if(letraResposta === ""){ resultadoHTML += "<span style='color:gray'>"+letraCerta+"</span>"; }
+        else{ resultadoHTML += "<span style='color:red'>"+letraResposta+"</span>"; }
+    }
+    document.getElementById("correcaoTempoReal").innerHTML=resultadoHTML;
+}
+
+function verificar(){
+    let resposta=document.getElementById("textoAluno").value;
+    let certos=0;
+    for(let i=0;i<textoAtual.length;i++){ if(resposta[i]===textoAtual[i]){ certos++; } }
+    let percentagem=Math.round((certos/textoAtual.length)*100);
+    let medalha="";
+    if(percentagem==100) medalha="🏆 Ouro";
+    else if(percentagem>=90) medalha="🥇 Muito Bom";
+    else if(percentagem>=70) medalha="🥈 Bom";
+    else medalha="🥉 Continua a tentar";
+    let nome=document.getElementById("nomeAluno").value;
+    document.getElementById("resultado").innerHTML=nome+" acertou "+percentagem+"%";
+    document.getElementById("medalha").innerHTML=medalha;
+}
+</script>
+
+</body>
+</html>
